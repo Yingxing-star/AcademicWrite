@@ -66,6 +66,11 @@ dependencies {
     // ViewModel and Coroutines
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
 
+    // Networking
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+
     // Unit Testing
     testImplementation(libs.junit)
 

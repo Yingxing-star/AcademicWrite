@@ -1,10 +1,10 @@
+
 package com.example.academicwrite.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -17,17 +17,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.ViewModelProvider
 import com.example.academicwrite.ui.screens.HomeScreen
 import com.example.academicwrite.ui.screens.LearnScreen
 import com.example.academicwrite.ui.screens.PracticeScreen
 import com.example.academicwrite.ui.screens.ProgressScreen
 import com.example.academicwrite.ui.screens.SettingsScreen
-import com.example.academicwrite.viewmodel.ViewModelFactory
-import androidx.lifecycle.ViewModelProvider
-import com.example.academicwrite.viewmodel.CourseViewModel
+import com.example.academicwrite.ui.screens.VocabularyScreen
 import com.example.academicwrite.viewmodel.ActivityViewModel
+import com.example.academicwrite.viewmodel.CourseViewModel
+import com.example.academicwrite.viewmodel.DictionaryViewModel
 import com.example.academicwrite.viewmodel.SettingsViewModel
-
+import com.example.academicwrite.viewmodel.ViewModelFactory
 
 private object AppRoutes {
     const val HOME = "home"
@@ -35,6 +36,7 @@ private object AppRoutes {
     const val PRACTICE = "practice"
     const val PROGRESS = "progress"
     const val SETTINGS = "settings"
+    const val VOCABULARY = "vocabulary"
 }
 
 private data class NavigationItem(
@@ -48,6 +50,7 @@ private val navigationItems = listOf(
     NavigationItem(AppRoutes.LEARN, "Learn", "▤"),
     NavigationItem(AppRoutes.PRACTICE, "Practice", "✓"),
     NavigationItem(AppRoutes.PROGRESS, "Progress", "▥"),
+    NavigationItem(AppRoutes.VOCABULARY, "Vocabulary", "A"),
     NavigationItem(AppRoutes.SETTINGS, "Settings", "⚙")
 )
 
@@ -65,7 +68,6 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 currentBackStackEntry.value?.destination?.route
 
             NavigationBar {
-
                 navigationItems.forEach { item ->
 
                     NavigationBarItem(
@@ -156,7 +158,6 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 )
             }
 
-
             composable(AppRoutes.SETTINGS) { backStackEntry ->
 
                 val settingsViewModel = ViewModelProvider(
@@ -169,6 +170,17 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 )
             }
 
+            composable(AppRoutes.VOCABULARY) { backStackEntry ->
+
+                val dictionaryViewModel = ViewModelProvider(
+                    backStackEntry,
+                    viewModelFactory
+                )[DictionaryViewModel::class.java]
+
+                VocabularyScreen(
+                    viewModel = dictionaryViewModel
+                )
+            }
         }
     }
 }
@@ -183,15 +195,7 @@ private fun PlaceholderScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyLarge
-        )
+        Text(text = title)
+        Text(text = description)
     }
 }
