@@ -11,68 +11,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.academicwrite.data.local.entity.CourseEntity
 import com.example.academicwrite.viewmodel.CourseViewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
-
-private data class WritingCourse(
-    val number: String,
-    val title: String,
-    val description: String,
-    val progress: Float
-)
-
-private val writingCourses = listOf(
-    WritingCourse(
-        number = "01",
-        title = "Understanding the Assignment",
-        description = "Understand task requirements, instructions and assessment criteria.",
-        progress = 0f
-    ),
-    WritingCourse(
-        number = "02",
-        title = "Essay Structure",
-        description = "Learn how to organise introductions, body paragraphs and conclusions.",
-        progress = 0.35f
-    ),
-    WritingCourse(
-        number = "03",
-        title = "Paragraph Development",
-        description = "Develop clear arguments with explanations and supporting evidence.",
-        progress = 0f
-    ),
-    WritingCourse(
-        number = "04",
-        title = "Academic Language",
-        description = "Use formal, precise and objective language in academic writing.",
-        progress = 0.6f
-    ),
-    WritingCourse(
-        number = "05",
-        title = "Research & Referencing",
-        description = "Find reliable academic sources and practise correct referencing.",
-        progress = 0f
-    ),
-    WritingCourse(
-        number = "06",
-        title = "Editing & Proofreading",
-        description = "Improve clarity, grammar, structure and consistency.",
-        progress = 0f
-    )
-)
 
 @Composable
 fun LearnScreen(viewModel: CourseViewModel) {
+
+    val courses by viewModel.courses.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.initializeCoursesIfEmpty()
+    }
+
+    val completedCourses = courses.count { it.isCompleted }
 
     Column(
         modifier = Modifier
@@ -118,9 +84,14 @@ fun LearnScreen(viewModel: CourseViewModel) {
                 )
 
                 Text(
-                    text = "6 essential courses",
+                    text = "${courses.size} essential courses",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    text = "$completedCourses of ${courses.size} courses completed",
+                    style = MaterialTheme.typography.bodyMedium
                 )
 
                 Text(
@@ -142,15 +113,21 @@ fun LearnScreen(viewModel: CourseViewModel) {
             )
 
             Text(
-                text = "${writingCourses.size} Courses",
+                text = "${courses.size} Courses",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
         }
 
-        // Course cards
-        writingCourses.forEach { course ->
-            CourseCard(course = course)
+        // Courses loaded from Room
+        courses.forEachIndexed { index, course ->
+            CourseCard(
+                course = course,
+                number = index + 1,
+                onProgressUpdate = { updatedCourse ->
+                    viewModel.updateCourse(updatedCourse)
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -158,7 +135,13 @@ fun LearnScreen(viewModel: CourseViewModel) {
 }
 
 @Composable
-private fun CourseCard(course: WritingCourse) {
+private fun CourseCard(
+    course: CourseEntity,
+    number: Int,
+    onProgressUpdate: (CourseEntity) -> Unit
+) {
+
+    val progressValue = course.progress.coerceIn(0, 100)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -175,19 +158,20 @@ private fun CourseCard(course: WritingCourse) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
 
+            // Course number and progress
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "COURSE ${course.number}",
+                    text = "COURSE ${number.toString().padStart(2, '0')}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = "${(course.progress * 100).toInt()}% complete",
+                    text = "$progressValue% complete",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -205,14 +189,64 @@ private fun CourseCard(course: WritingCourse) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            // Progress bar
             LinearProgressIndicator(
-                progress = { course.progress },
+                progress = { progressValue / 100f },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(7.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
+
+            // Course progress buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                Button(
+                    onClick = {
+                        val newProgress = (progressValue + 20).coerceAtMost(100)
+
+                        onProgressUpdate(
+                            course.copy(
+                                progress = newProgress,
+                                isCompleted = newProgress == 100
+                            )
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = progressValue < 100
+                ) {
+                    Text("Continue (+20%)")
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        onProgressUpdate(
+                            course.copy(
+                                progress = 100,
+                                isCompleted = true
+                            )
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = progressValue < 100
+                ) {
+                    Text("Complete")
+                }
+            }
+
+            if (course.isCompleted) {
+                Text(
+                    text = "Course Completed!",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
+

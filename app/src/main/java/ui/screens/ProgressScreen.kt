@@ -1,4 +1,3 @@
-
 package com.example.academicwrite.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -18,45 +17,51 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
-private data class SkillProgress(
-    val name: String,
-    val percentage: Float
-)
-
-private data class ActivityRecord(
-    val title: String,
-    val description: String
-)
-
-private val skillProgressList = listOf(
-    SkillProgress("Essay Structure", 0.75f),
-    SkillProgress("Academic Language", 0.60f),
-    SkillProgress("Paragraph Development", 0.45f),
-    SkillProgress("Research & Referencing", 0.30f),
-    SkillProgress("Editing & Proofreading", 0.20f)
-)
-
-private val recentActivities = listOf(
-    ActivityRecord(
-        "Essay Structure",
-        "Learning course completed"
-    ),
-    ActivityRecord(
-        "Academic Writing Quiz",
-        "Practice activity completed"
-    ),
-    ActivityRecord(
-        "Academic Language",
-        "Learning activity completed"
-    )
-)
+import com.example.academicwrite.data.local.entity.ActivityEntity
+import com.example.academicwrite.data.local.entity.CourseEntity
+import com.example.academicwrite.viewmodel.ActivityViewModel
+import com.example.academicwrite.viewmodel.CourseViewModel
 
 @Composable
-fun ProgressScreen() {
+fun ProgressScreen(
+    courseViewModel: CourseViewModel,
+    activityViewModel: ActivityViewModel
+) {
+
+    // Observe Room course data
+    val courses by courseViewModel.courses.collectAsState()
+
+    // Observe Room activity data
+    val activities by activityViewModel.activities.collectAsState()
+    val activityCount by activityViewModel.activityCount.collectAsState()
+    val totalScore by activityViewModel.totalScore.collectAsState()
+    val totalQuestions by activityViewModel.totalQuestions.collectAsState()
+
+    // Initialize courses if the database is empty
+    LaunchedEffect(Unit) {
+        courseViewModel.initializeCoursesIfEmpty()
+    }
+
+    // Calculate statistics
+    val completedCourses = courses.count { it.isCompleted }
+
+    val overallProgress = if (courses.isNotEmpty()) {
+        courses.map { it.progress }.average().toInt()
+    } else {
+        0
+    }
+
+    val accuracy = if (totalQuestions != null && totalQuestions!! > 0) {
+        ((totalScore ?: 0).toFloat() / totalQuestions!! * 100).toInt()
+    } else {
+        0
+    }
 
     Column(
         modifier = Modifier
@@ -96,14 +101,14 @@ fun ProgressScreen() {
         ) {
             StatisticCard(
                 title = "Courses",
-                value = "2/6",
+                value = "$completedCourses/${courses.size}",
                 description = "Completed",
                 modifier = Modifier.weight(1f)
             )
 
             StatisticCard(
                 title = "Activities",
-                value = "8",
+                value = activityCount.toString(),
                 description = "Completed",
                 modifier = Modifier.weight(1f)
             )
@@ -115,14 +120,14 @@ fun ProgressScreen() {
         ) {
             StatisticCard(
                 title = "Accuracy",
-                value = "80%",
+                value = "$accuracy%",
                 description = "Practice score",
                 modifier = Modifier.weight(1f)
             )
 
             StatisticCard(
                 title = "Overall",
-                value = "35%",
+                value = "$overallProgress%",
                 description = "Learning progress",
                 modifier = Modifier.weight(1f)
             )
@@ -153,13 +158,19 @@ fun ProgressScreen() {
                     Text("Completed courses")
 
                     Text(
-                        text = "2 / 6",
+                        text = "$completedCourses / ${courses.size}",
                         fontWeight = FontWeight.Bold
                     )
                 }
 
                 LinearProgressIndicator(
-                    progress = { 2f / 6f },
+                    progress = {
+                        if (courses.isNotEmpty()) {
+                            completedCourses.toFloat() / courses.size
+                        } else {
+                            0f
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
@@ -179,8 +190,8 @@ fun ProgressScreen() {
             fontWeight = FontWeight.Bold
         )
 
-        skillProgressList.forEach { skill ->
-            SkillProgressCard(skill = skill)
+        courses.forEach { course ->
+            SkillProgressCard(skill = course)
         }
 
         // Recent activity
@@ -190,8 +201,16 @@ fun ProgressScreen() {
             fontWeight = FontWeight.Bold
         )
 
-        recentActivities.forEach { activity ->
-            ActivityCard(activity = activity)
+        if (activities.isEmpty()) {
+            Text(
+                text = "No learning activities yet. Complete a practice activity to see your records here.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            activities.take(5).forEach { activity ->
+                ActivityCard(activity = activity)
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -238,8 +257,10 @@ private fun StatisticCard(
 
 @Composable
 private fun SkillProgressCard(
-    skill: SkillProgress
+    skill: CourseEntity
 ) {
+
+    val progressValue = skill.progress.coerceIn(0, 100)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -255,21 +276,21 @@ private fun SkillProgressCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = skill.name,
+                    text = skill.title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
 
                 Text(
-                    text = "${(skill.percentage * 100).toInt()}%",
+                    text = "$progressValue%",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
             LinearProgressIndicator(
-                progress = { skill.percentage },
+                progress = { progressValue / 100f },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(7.dp)
@@ -280,7 +301,7 @@ private fun SkillProgressCard(
 
 @Composable
 private fun ActivityCard(
-    activity: ActivityRecord
+    activity: ActivityEntity
 ) {
 
     Card(
@@ -293,13 +314,13 @@ private fun ActivityCard(
         ) {
 
             Text(
-                text = activity.title,
+                text = activity.activityName,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = activity.description,
+                text = "Score: ${activity.score} / ${activity.totalQuestions}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
