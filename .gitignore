@@ -13,3 +13,13 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Android Studio local settings
+.idea/
+
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local SDK configuration
+local.properties
