@@ -43,4 +43,9 @@ class CourseRepository(
     suspend fun deleteAllCourses() {
         courseDao.deleteAllCourses()
     }
+
+    // Reset progress of all courses
+    suspend fun resetAllCourseProgress() {
+        courseDao.resetAllCourseProgress()
+    }
 }

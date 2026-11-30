@@ -1,3 +1,4 @@
+
 package com.example.academicwrite.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -16,6 +17,7 @@ class ViewModelFactory(
         modelClass: Class<T>
     ): T {
         return when {
+
             modelClass.isAssignableFrom(CourseViewModel::class.java) -> {
                 CourseViewModel(courseRepository) as T
             }
@@ -25,7 +27,11 @@ class ViewModelFactory(
             }
 
             modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
-                SettingsViewModel(settingsRepository) as T
+                SettingsViewModel(
+                    settingsRepository,
+                    activityRepository,
+                    courseRepository
+                ) as T
             }
 
             else -> {
@@ -36,5 +42,4 @@ class ViewModelFactory(
         }
     }
 }
-
 

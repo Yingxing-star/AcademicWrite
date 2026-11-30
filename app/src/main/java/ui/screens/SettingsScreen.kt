@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -40,8 +39,10 @@ fun SettingsScreen(
     var showAboutDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
+    var showSuccessDialog by remember { mutableStateOf(false) }
 
     Scaffold { innerPadding ->
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -49,6 +50,7 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             item {
                 Text(
                     text = "Settings",
@@ -56,18 +58,23 @@ fun SettingsScreen(
                 )
             }
 
+            // Sound Settings
             item {
                 SettingsCard(title = "Sound") {
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
                         Column(modifier = Modifier.weight(1f)) {
+
                             Text(
                                 text = "Sound Effects",
                                 style = MaterialTheme.typography.titleMedium
                             )
+
                             Text(
                                 text = "Enable or disable sound effects",
                                 style = MaterialTheme.typography.bodyMedium
@@ -84,8 +91,10 @@ fun SettingsScreen(
                 }
             }
 
+            // Difficulty Settings
             item {
                 SettingsCard(title = "Learning Difficulty") {
+
                     Text(
                         text = "Choose your preferred learning level",
                         style = MaterialTheme.typography.bodyMedium
@@ -100,12 +109,14 @@ fun SettingsScreen(
                     )
 
                     levels.forEach { level ->
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+
                             RadioButton(
                                 selected = difficulty == level,
                                 onClick = {
@@ -124,18 +135,23 @@ fun SettingsScreen(
                 }
             }
 
+            // Accessibility Settings
             item {
                 SettingsCard(title = "Accessibility") {
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
                         Column(modifier = Modifier.weight(1f)) {
+
                             Text(
                                 text = "Large Text",
                                 style = MaterialTheme.typography.titleMedium
                             )
+
                             Text(
                                 text = "Enable the large text preference",
                                 style = MaterialTheme.typography.bodyMedium
@@ -152,31 +168,41 @@ fun SettingsScreen(
                 }
             }
 
+            // Information
             item {
                 SettingsCard(title = "Information") {
+
                     TextButton(
-                        onClick = { showAboutDialog = true }
+                        onClick = {
+                            showAboutDialog = true
+                        }
                     ) {
                         Text("About AcademicWrite")
                     }
 
                     TextButton(
-                        onClick = { showPrivacyDialog = true }
+                        onClick = {
+                            showPrivacyDialog = true
+                        }
                     ) {
                         Text("Privacy Information")
                     }
                 }
             }
 
+            // Learning Records
             item {
                 SettingsCard(title = "Learning Records") {
+
                     Text(
                         text = "Manage your learning records.",
                         style = MaterialTheme.typography.bodyMedium
                     )
 
                     TextButton(
-                        onClick = { showClearDialog = true }
+                        onClick = {
+                            showClearDialog = true
+                        }
                     ) {
                         Text("Clear Learning Records")
                     }
@@ -185,7 +211,9 @@ fun SettingsScreen(
         }
     }
 
+    // About Dialog
     if (showAboutDialog) {
+
         AlertDialog(
             onDismissRequest = {
                 showAboutDialog = false
@@ -212,7 +240,9 @@ fun SettingsScreen(
         )
     }
 
+    // Privacy Dialog
     if (showPrivacyDialog) {
+
         AlertDialog(
             onDismissRequest = {
                 showPrivacyDialog = false
@@ -239,7 +269,9 @@ fun SettingsScreen(
         )
     }
 
+    // Clear Records Confirmation Dialog
     if (showClearDialog) {
+
         AlertDialog(
             onDismissRequest = {
                 showClearDialog = false
@@ -249,17 +281,23 @@ fun SettingsScreen(
             },
             text = {
                 Text(
-                    "This feature is not connected to the database yet. " +
-                            "Your learning records will not be deleted."
+                    "Are you sure you want to clear all learning records? " +
+                            "All practice results will be deleted and course " +
+                            "progress will be reset to zero. This action cannot be undone."
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
+
                         showClearDialog = false
+
+                        viewModel.clearLearningRecords {
+                            showSuccessDialog = true
+                        }
                     }
                 ) {
-                    Text("OK")
+                    Text("Confirm")
                 }
             },
             dismissButton = {
@@ -273,6 +311,34 @@ fun SettingsScreen(
             }
         )
     }
+
+    // Clear Records Success Dialog
+    if (showSuccessDialog) {
+
+        AlertDialog(
+            onDismissRequest = {
+                showSuccessDialog = false
+            },
+            title = {
+                Text("Records Cleared")
+            },
+            text = {
+                Text(
+                    "Your learning records have been cleared successfully. " +
+                            "All course progress has been reset."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSuccessDialog = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -280,13 +346,16 @@ fun SettingsCard(
     title: String,
     content: @Composable () -> Unit
 ) {
+
     Card(
         modifier = Modifier.fillMaxWidth()
     ) {
+
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge
@@ -296,5 +365,6 @@ fun SettingsCard(
         }
     }
 }
+
 
 

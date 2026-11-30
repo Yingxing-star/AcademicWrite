@@ -39,4 +39,8 @@ interface CourseDao {
     // Delete all courses
     @Query("DELETE FROM courses")
     suspend fun deleteAllCourses()
+
+    // Reset progress of all courses
+    @Query("UPDATE courses SET progress = 0, isCompleted = 0")
+    suspend fun resetAllCourseProgress()
 }

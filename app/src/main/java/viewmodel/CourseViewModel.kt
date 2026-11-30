@@ -1,3 +1,4 @@
+
 package com.example.academicwrite.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -94,5 +95,13 @@ class CourseViewModel(
             repository.deleteAllCourses()
         }
     }
+
+    // Reset progress of all courses
+    fun resetAllCourseProgress() {
+        viewModelScope.launch {
+            repository.resetAllCourseProgress()
+        }
+    }
 }
+
 
