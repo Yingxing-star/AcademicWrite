@@ -1,0 +1,152 @@
+
+package com.example.academicwrite.navigation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+
+private object AppRoutes {
+    const val HOME = "home"
+    const val LEARN = "learn"
+    const val PRACTICE = "practice"
+    const val PROGRESS = "progress"
+    const val SETTINGS = "settings"
+}
+
+private data class NavigationItem(
+    val route: String,
+    val title: String,
+    val symbol: String
+)
+
+private val navigationItems = listOf(
+    NavigationItem(AppRoutes.HOME, "Home", "⌂"),
+    NavigationItem(AppRoutes.LEARN, "Learn", "▤"),
+    NavigationItem(AppRoutes.PRACTICE, "Practice", "✓"),
+    NavigationItem(AppRoutes.PROGRESS, "Progress", "▥"),
+    NavigationItem(AppRoutes.SETTINGS, "Settings", "⚙")
+)
+
+@Composable
+fun AcademicWriteNavigation() {
+
+    val navController = rememberNavController()
+
+    Scaffold(
+        bottomBar = {
+            val currentBackStackEntry =
+                navController.currentBackStackEntryAsState()
+
+            val currentRoute =
+                currentBackStackEntry.value?.destination?.route
+
+            NavigationBar {
+
+                navigationItems.forEach { item ->
+
+                    NavigationBarItem(
+                        selected = currentRoute == item.route,
+                        onClick = {
+                            navController.navigate(item.route) {
+                                popUpTo(
+                                    navController.graph.findStartDestination().id
+                                ) {
+                                    saveState = true
+                                }
+
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = {
+                            Text(text = item.symbol)
+                        },
+                        label = {
+                            Text(text = item.title)
+                        }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+
+        NavHost(
+            navController = navController,
+            startDestination = AppRoutes.HOME,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+
+            composable(AppRoutes.HOME) {
+                PlaceholderScreen(
+                    title = "Home",
+                    description = "Welcome to AcademicWrite"
+                )
+            }
+
+            composable(AppRoutes.LEARN) {
+                PlaceholderScreen(
+                    title = "Learning Hub",
+                    description = "Explore academic writing courses"
+                )
+            }
+
+            composable(AppRoutes.PRACTICE) {
+                PlaceholderScreen(
+                    title = "Practice",
+                    description = "Improve your writing skills"
+                )
+            }
+
+            composable(AppRoutes.PROGRESS) {
+                PlaceholderScreen(
+                    title = "Your Progress",
+                    description = "Review your learning progress"
+                )
+            }
+
+            composable(AppRoutes.SETTINGS) {
+                PlaceholderScreen(
+                    title = "Settings",
+                    description = "Manage your preferences"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(
+    title: String,
+    description: String
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+}
