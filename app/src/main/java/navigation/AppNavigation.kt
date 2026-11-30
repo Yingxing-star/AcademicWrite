@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.academicwrite.ui.screens.HomeScreen
 import com.example.academicwrite.ui.screens.LearnScreen
 import com.example.academicwrite.ui.screens.PracticeScreen
+import com.example.academicwrite.ui.screens.ProgressScreen
 
 private object AppRoutes {
     const val HOME = "home"
@@ -115,10 +116,7 @@ fun AcademicWriteNavigation() {
             }
 
             composable(AppRoutes.PROGRESS) {
-                PlaceholderScreen(
-                    title = "Your Progress",
-                    description = "Review your learning progress"
-                )
+                ProgressScreen()
             }
 
             composable(AppRoutes.SETTINGS) {
