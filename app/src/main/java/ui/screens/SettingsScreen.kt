@@ -1,4 +1,3 @@
-
 package com.example.academicwrite.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,12 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -22,196 +19,238 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.academicwrite.viewmodel.SettingsViewModel
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    viewModel: SettingsViewModel
+) {
+    val soundEnabled by viewModel.soundEnabled.collectAsState()
+    val difficulty by viewModel.difficulty.collectAsState()
+    val largeText by viewModel.largeText.collectAsState()
 
-    var soundEnabled by remember { mutableStateOf(true) }
-    var difficulty by remember { mutableStateOf("Beginner") }
-    var largeText by remember { mutableStateOf(false) }
-    var showClearDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
 
-    Scaffold { paddingValues ->
-
-        Column(
+    Scaffold { innerPadding ->
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
-            Text(
-                text = "Settings",
-                style = MaterialTheme.typography.headlineMedium
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Customise your learning experience.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Sound settings
-            SettingsCard(title = "Sound Effects") {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Enable sound effects")
-                        Text(
-                            text = "Control sounds in learning activities.",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-
-                    Switch(
-                        checked = soundEnabled,
-                        onCheckedChange = {
-                            soundEnabled = it
-                        }
-                    )
-                }
+            item {
+                Text(
+                    text = "Settings",
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Learning difficulty
-            SettingsCard(title = "Learning Difficulty") {
-
-                Text(
-                    text = "Choose your preferred learning level.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                listOf(
-                    "Beginner",
-                    "Intermediate",
-                    "Advanced"
-                ).forEach { level ->
-
+            item {
+                SettingsCard(title = "Sound") {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(
-                            selected = difficulty == level,
-                            onClick = {
-                                difficulty = level
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Sound Effects",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Enable or disable sound effects",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+
+                        Switch(
+                            checked = soundEnabled,
+                            onCheckedChange = {
+                                viewModel.updateSoundEnabled(it)
                             }
                         )
-
-                        Text(level)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            item {
+                SettingsCard(title = "Learning Difficulty") {
+                    Text(
+                        text = "Choose your preferred learning level",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
 
-            // Text display settings
-            SettingsCard(title = "Display Preferences") {
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Large text")
-                        Text(
-                            text = "Use larger text for easier reading.",
-                            style = MaterialTheme.typography.bodySmall
+                    val levels = listOf(
+                        "Beginner",
+                        "Intermediate",
+                        "Advanced"
+                    )
+
+                    levels.forEach { level ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = difficulty == level,
+                                onClick = {
+                                    viewModel.updateDifficulty(level)
+                                }
+                            )
+
+                            Text(
+                                text = level,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 8.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsCard(title = "Accessibility") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Large Text",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = "Enable the large text preference",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+
+                        Switch(
+                            checked = largeText,
+                            onCheckedChange = {
+                                viewModel.updateLargeText(it)
+                            }
                         )
                     }
+                }
+            }
 
-                    Switch(
-                        checked = largeText,
-                        onCheckedChange = {
-                            largeText = it
-                        }
+            item {
+                SettingsCard(title = "Information") {
+                    TextButton(
+                        onClick = { showAboutDialog = true }
+                    ) {
+                        Text("About AcademicWrite")
+                    }
+
+                    TextButton(
+                        onClick = { showPrivacyDialog = true }
+                    ) {
+                        Text("Privacy Information")
+                    }
+                }
+            }
+
+            item {
+                SettingsCard(title = "Learning Records") {
+                    Text(
+                        text = "Manage your learning records.",
+                        style = MaterialTheme.typography.bodyMedium
                     )
+
+                    TextButton(
+                        onClick = { showClearDialog = true }
+                    ) {
+                        Text("Clear Learning Records")
+                    }
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // About section
-            SettingsCard(title = "About") {
-
-                TextButton(
-                    onClick = {
-                        showAboutDialog = true
-                    }
-                ) {
-                    Text("About AcademicWrite")
-                }
-
-                TextButton(
-                    onClick = {
-                        showPrivacyDialog = true
-                    }
-                ) {
-                    Text("Privacy & Data")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Data management
-            SettingsCard(title = "Data Management") {
-
-                Text(
-                    text = "Manage your local learning records.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                TextButton(
-                    onClick = {
-                        showClearDialog = true
-                    }
-                ) {
-                    Text("Clear Learning Records")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "AcademicWrite Version 1.0",
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 
-    // Clear records confirmation
+    if (showAboutDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showAboutDialog = false
+            },
+            title = {
+                Text("About AcademicWrite")
+            },
+            text = {
+                Text(
+                    "AcademicWrite is an educational application " +
+                            "designed to help university students improve " +
+                            "their academic writing skills."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showAboutDialog = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            }
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showPrivacyDialog = false
+            },
+            title = {
+                Text("Privacy Information")
+            },
+            text = {
+                Text(
+                    "AcademicWrite stores learning records locally " +
+                            "using Room Database and saves application " +
+                            "preferences using DataStore."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPrivacyDialog = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            }
+        )
+    }
+
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = {
                 showClearDialog = false
             },
             title = {
-                Text("Clear Learning Records?")
+                Text("Clear Learning Records")
             },
             text = {
                 Text(
-                    "This is a demonstration screen. " +
-                            "No database records will be deleted yet."
+                    "This feature is not connected to the database yet. " +
+                            "Your learning records will not be deleted."
                 )
             },
             confirmButton = {
@@ -234,86 +273,28 @@ fun SettingsScreen() {
             }
         )
     }
-
-    // About dialog
-    if (showAboutDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showAboutDialog = false
-            },
-            title = {
-                Text("About AcademicWrite")
-            },
-            text = {
-                Text(
-                    "AcademicWrite is an educational application " +
-                            "designed to help university students develop " +
-                            "academic writing skills."
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showAboutDialog = false
-                    }
-                ) {
-                    Text("Close")
-                }
-            }
-        )
-    }
-
-    // Privacy dialog
-    if (showPrivacyDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showPrivacyDialog = false
-            },
-            title = {
-                Text("Privacy & Data")
-            },
-            text = {
-                Text(
-                    "Your learning preferences are currently stored " +
-                            "temporarily while the application is running. " +
-                            "Persistent local storage will be implemented later."
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showPrivacyDialog = false
-                    }
-                ) {
-                    Text("Close")
-                }
-            }
-        )
-    }
 }
 
 @Composable
-private fun SettingsCard(
+fun SettingsCard(
     title: String,
     content: @Composable () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             content()
         }
     }
 }
+
+

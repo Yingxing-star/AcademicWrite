@@ -1,4 +1,3 @@
-
 package com.example.academicwrite.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -16,22 +15,26 @@ class ViewModelFactory(
     override fun <T : ViewModel> create(
         modelClass: Class<T>
     ): T {
-
         return when {
-
-            modelClass.isAssignableFrom(CourseViewModel::class.java) ->
+            modelClass.isAssignableFrom(CourseViewModel::class.java) -> {
                 CourseViewModel(courseRepository) as T
+            }
 
-            modelClass.isAssignableFrom(ActivityViewModel::class.java) ->
+            modelClass.isAssignableFrom(ActivityViewModel::class.java) -> {
                 ActivityViewModel(activityRepository) as T
+            }
 
-            modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
+            modelClass.isAssignableFrom(SettingsViewModel::class.java) -> {
                 SettingsViewModel(settingsRepository) as T
+            }
 
-            else -> throw IllegalArgumentException(
-                "Unknown ViewModel class: ${modelClass.name}"
-            )
+            else -> {
+                throw IllegalArgumentException(
+                    "Unknown ViewModel class: ${modelClass.name}"
+                )
+            }
         }
     }
 }
+
 

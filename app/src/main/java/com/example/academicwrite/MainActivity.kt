@@ -18,10 +18,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Initialize Room database
+        // Initialize Room Database
         val database = DatabaseProvider.getDatabase(applicationContext)
 
-        // Initialize repositories
+        // Initialize Repositories
         val courseRepository = CourseRepository(database.courseDao())
         val activityRepository = ActivityRepository(database.activityDao())
 
@@ -29,13 +29,14 @@ class MainActivity : ComponentActivity() {
         val settingsDataStore = SettingsDataStore(applicationContext)
         val settingsRepository = SettingsRepository(settingsDataStore)
 
-        // Create ViewModel factory
+        // Create ViewModel Factory
         val viewModelFactory = ViewModelFactory(
             courseRepository,
             activityRepository,
             settingsRepository
         )
 
+        // Set up application UI
         setContent {
             MaterialTheme {
                 AcademicWriteNavigation(
@@ -45,5 +46,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 
 

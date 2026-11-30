@@ -26,6 +26,7 @@ import com.example.academicwrite.viewmodel.ViewModelFactory
 import androidx.lifecycle.ViewModelProvider
 import com.example.academicwrite.viewmodel.CourseViewModel
 import com.example.academicwrite.viewmodel.ActivityViewModel
+import com.example.academicwrite.viewmodel.SettingsViewModel
 
 
 private object AppRoutes {
@@ -155,9 +156,19 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 )
             }
 
-            composable(AppRoutes.SETTINGS) {
-                SettingsScreen()
+
+            composable(AppRoutes.SETTINGS) { backStackEntry ->
+
+                val settingsViewModel = ViewModelProvider(
+                    backStackEntry,
+                    viewModelFactory
+                )[SettingsViewModel::class.java]
+
+                SettingsScreen(
+                    viewModel = settingsViewModel
+                )
             }
+
         }
     }
 }
