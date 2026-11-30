@@ -20,6 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.academicwrite.viewmodel.CourseViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 
 private data class WritingCourse(
     val number: String,
@@ -68,7 +72,7 @@ private val writingCourses = listOf(
 )
 
 @Composable
-fun LearnScreen() {
+fun LearnScreen(viewModel: CourseViewModel) {
 
     Column(
         modifier = Modifier

@@ -23,6 +23,9 @@ import com.example.academicwrite.ui.screens.PracticeScreen
 import com.example.academicwrite.ui.screens.ProgressScreen
 import com.example.academicwrite.ui.screens.SettingsScreen
 import com.example.academicwrite.viewmodel.ViewModelFactory
+import androidx.lifecycle.ViewModelProvider
+import com.example.academicwrite.viewmodel.CourseViewModel
+
 
 private object AppRoutes {
     const val HOME = "home"
@@ -109,8 +112,16 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 )
             }
 
-            composable(AppRoutes.LEARN) {
-                LearnScreen()
+            composable(AppRoutes.LEARN) { backStackEntry ->
+
+                val courseViewModel = ViewModelProvider(
+                    backStackEntry,
+                    viewModelFactory
+                )[CourseViewModel::class.java]
+
+                LearnScreen(
+                    viewModel = courseViewModel
+                )
             }
 
             composable(AppRoutes.PRACTICE) {
