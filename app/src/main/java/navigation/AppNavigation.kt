@@ -21,6 +21,7 @@ import com.example.academicwrite.ui.screens.HomeScreen
 import com.example.academicwrite.ui.screens.LearnScreen
 import com.example.academicwrite.ui.screens.PracticeScreen
 import com.example.academicwrite.ui.screens.ProgressScreen
+import com.example.academicwrite.ui.screens.SettingsScreen
 
 private object AppRoutes {
     const val HOME = "home"
@@ -120,10 +121,7 @@ fun AcademicWriteNavigation() {
             }
 
             composable(AppRoutes.SETTINGS) {
-                PlaceholderScreen(
-                    title = "Settings",
-                    description = "Manage your preferences"
-                )
+                SettingsScreen()
             }
         }
     }
