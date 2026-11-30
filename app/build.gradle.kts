@@ -62,6 +62,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // ViewModel and Coroutines
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+
     // Unit Testing
     testImplementation(libs.junit)
 
