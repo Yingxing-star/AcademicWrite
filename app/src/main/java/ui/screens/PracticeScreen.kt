@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.academicwrite.data.local.entity.ActivityEntity
+import com.example.academicwrite.viewmodel.ActivityViewModel
 
 private data class PracticeQuestion(
     val topic: String,
@@ -76,7 +78,7 @@ private val practiceQuestions = listOf(
 )
 
 @Composable
-fun PracticeScreen() {
+fun PracticeScreen(activityViewModel: ActivityViewModel) {
 
     var currentQuestionIndex by remember {
         mutableIntStateOf(0)
@@ -88,6 +90,11 @@ fun PracticeScreen() {
 
     var score by remember {
         mutableIntStateOf(0)
+    }
+
+    // Prevent the same quiz attempt from being saved twice
+    var hasSavedResult by remember {
+        mutableStateOf(false)
     }
 
     val totalQuestions = practiceQuestions.size
@@ -243,6 +250,22 @@ fun PracticeScreen() {
 
                 Button(
                     onClick = {
+                        if (currentQuestionIndex == totalQuestions - 1) {
+
+                            // Save the quiz result to Room
+                            if (!hasSavedResult) {
+                                activityViewModel.insertActivity(
+                                    ActivityEntity(
+                                        activityName = "Academic Writing Quiz",
+                                        score = score,
+                                        totalQuestions = totalQuestions
+                                    )
+                                )
+
+                                hasSavedResult = true
+                            }
+                        }
+
                         currentQuestionIndex++
                         selectedAnswer = -1
                     },
@@ -295,6 +318,12 @@ fun PracticeScreen() {
                             else -> "Good effort! Review the explanations to strengthen your knowledge."
                         }
                     )
+
+                    Text(
+                        text = "Your result has been saved.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
 
@@ -303,6 +332,7 @@ fun PracticeScreen() {
                     currentQuestionIndex = 0
                     selectedAnswer = -1
                     score = 0
+                    hasSavedResult = false
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -313,3 +343,5 @@ fun PracticeScreen() {
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
+
+

@@ -125,8 +125,16 @@ fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
                 )
             }
 
-            composable(AppRoutes.PRACTICE) {
-                PracticeScreen()
+            composable(AppRoutes.PRACTICE) { backStackEntry ->
+
+                val activityViewModel = ViewModelProvider(
+                    backStackEntry,
+                    viewModelFactory
+                )[ActivityViewModel::class.java]
+
+                PracticeScreen(
+                    activityViewModel = activityViewModel
+                )
             }
 
             composable(AppRoutes.PROGRESS) { backStackEntry ->
