@@ -1,4 +1,3 @@
-
 package com.example.academicwrite.navigation
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.academicwrite.ui.screens.HomeScreen
 import com.example.academicwrite.ui.screens.LearnScreen
+import com.example.academicwrite.ui.screens.PracticeScreen
 
 private object AppRoutes {
     const val HOME = "home"
@@ -111,10 +111,7 @@ fun AcademicWriteNavigation() {
             }
 
             composable(AppRoutes.PRACTICE) {
-                PlaceholderScreen(
-                    title = "Practice",
-                    description = "Improve your writing skills"
-                )
+                PracticeScreen()
             }
 
             composable(AppRoutes.PROGRESS) {
