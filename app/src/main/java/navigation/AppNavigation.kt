@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.academicwrite.ui.screens.HomeScreen
 
 private object AppRoutes {
     const val HOME = "home"
@@ -91,9 +92,16 @@ fun AcademicWriteNavigation() {
         ) {
 
             composable(AppRoutes.HOME) {
-                PlaceholderScreen(
-                    title = "Home",
-                    description = "Welcome to AcademicWrite"
+                HomeScreen(
+                    onStartLearning = {
+                        navController.navigate(AppRoutes.LEARN)
+                    },
+                    onOpenPractice = {
+                        navController.navigate(AppRoutes.PRACTICE)
+                    },
+                    onOpenLearn = {
+                        navController.navigate(AppRoutes.LEARN)
+                    }
                 )
             }
 
