@@ -22,6 +22,7 @@ import com.example.academicwrite.ui.screens.LearnScreen
 import com.example.academicwrite.ui.screens.PracticeScreen
 import com.example.academicwrite.ui.screens.ProgressScreen
 import com.example.academicwrite.ui.screens.SettingsScreen
+import com.example.academicwrite.viewmodel.ViewModelFactory
 
 private object AppRoutes {
     const val HOME = "home"
@@ -46,7 +47,7 @@ private val navigationItems = listOf(
 )
 
 @Composable
-fun AcademicWriteNavigation() {
+fun AcademicWriteNavigation(viewModelFactory: ViewModelFactory) {
 
     val navController = rememberNavController()
 
