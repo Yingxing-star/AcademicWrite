@@ -10,6 +10,15 @@ android {
 
     compileSdk = 36
 
+    packaging {
+        resources {
+            excludes += setOf(
+                "/META-INF/LICENSE.md",
+                "/META-INF/LICENSE-notice.md"
+            )
+        }
+    }
+
     defaultConfig {
         applicationId = "com.example.academicwrite"
         minSdk = 24
@@ -81,6 +90,23 @@ dependencies {
     // Instrumented Testing
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // Compose UI Testing
+    androidTestImplementation(
+        platform(libs.androidx.compose.bom)
+    )
+
+    androidTestImplementation(
+        "androidx.compose.ui:ui-test-junit4"
+    )
+
+    androidTestImplementation(
+        "io.mockk:mockk-android:1.13.13"
+    )
+
+    debugImplementation(
+        "androidx.compose.ui:ui-test-manifest"
+    )
 
     // Compose Debug Tools
     debugImplementation(libs.androidx.compose.ui.tooling)
